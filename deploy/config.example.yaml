@@ -1,0 +1,97 @@
+# Live Minutes server configuration  (/etc/live-minutes/config.yaml)
+# Any value may read an environment variable: ${NAME} or ${NAME:-default}.
+# Keep secrets (keys) in the environment (.env), never in this file.
+
+server:
+  data_dir: /data              # SQLite database (transcripts, minutes, room settings)
+  timezone: UTC                # IANA name used in the minutes, e.g. Europe/Berlin, Asia/Dubai
+  retention_days: 90           # delete ended meetings after this many days; 0 = keep forever
+  log_level: INFO
+
+auth:
+  mode: proxy                  # proxy = trust only BigBlueButton's nginx (production)
+  proxy_key: ${LM_PROXY_KEY}   # the same key install-bbb.sh wrote into the nginx snippet
+  trusted_peers:               # addresses nginx connects from
+    - 127.0.0.1/32
+    - ::1/128
+    - 172.16.0.0/12            # Docker bridge networks
+  allowed_origins: []          # empty = the browser Origin must equal the BigBlueButton host
+
+bbb:
+  url: ${LM_BBB_URL:-}         # https://bbb.example.com/bigbluebutton/ ; empty = idle-timeout end detection
+  secret: ${LM_BBB_SECRET:-}   # bbb-conf --secret
+  checksum: sha256             # sha1 | sha256 | sha384 | sha512 (must be allowed by bbb-web)
+  verify_tls: true
+  ca_file: ""                  # PEM bundle for a private CA
+  poll_seconds: 15             # how often running meetings are checked
+  end_grace_seconds: 60        # a meeting gone this long has ended (then final minutes are written)
+
+stt:
+  default_profile: whisper-local
+  profiles:
+    # Built-in engine: faster-whisper inside this server. Fully offline once the
+    # model is downloaded (or copied into download_root).
+    - id: whisper-local
+      label: Whisper (this server)
+      type: faster-whisper
+      models: [small, medium, large-v3]
+      default_model: small
+      device: auto             # auto | cpu | cuda
+      compute_type: default    # default | int8 | int8_float16 | float16
+      download_root: /models
+      beam_size: 1
+      preload: true            # load the default model at start-up
+      max_loaded: 1            # models kept in memory at once
+      fallback: ""             # another profile id to use if this one fails
+
+    # Any OpenAI-compatible speech-to-text API (OpenAI, Groq, vLLM, speaches,
+    # whisper.cpp server ...). Uncomment and fill in.
+    # - id: openai
+    #   label: OpenAI Whisper API
+    #   type: openai
+    #   base_url: https://api.openai.com/v1
+    #   api_key: ${OPENAI_API_KEY}
+    #   models: [whisper-1, gpt-4o-mini-transcribe]
+    #   timeout: 30
+    #   max_concurrency: 4
+    #   response_format: verbose_json   # use json for servers that do not support verbose_json
+    #   extra_fields: {}                # extra multipart form fields
+
+  segmenter:                   # how speech is cut into sentences
+    silence_end_ms: 500
+    max_utterance_ms: 12000
+    preroll_ms: 300
+    min_voiced_ms: 100
+    min_partial_ms: 500
+    partials: true             # live "is speaking" line (roughly doubles the speech-to-text work)
+    partial_every_ms: 800
+
+llm:                           # OpenAI-compatible chat API, for translation and minutes
+  base_url: ${LM_LLM_URL:-http://host.docker.internal:11434/v1}   # Ollama, vLLM, OpenAI ...
+  api_key: ${LM_LLM_API_KEY:-}
+  model: ${LM_LLM_MODEL:-llama3.1:8b}
+  temperature: 0.2
+  timeout: 600
+  extra_body: {}               # extra request fields, e.g. {chat_template_kwargs: {enable_thinking: false}}
+
+translation:
+  enabled: true
+  timeout: 20
+  max_languages: 5
+  glossary: ""                 # one "term = translation" per line
+
+minutes:
+  enabled: true
+  min_utterances: 3            # fewer transcript lines than this: no minutes (recorded as "not written")
+  insights: true               # advisory section: considerations, questions, next agenda, glossary
+  max_tokens: 8000
+  chunk_chars: 60000           # longer records are condensed part by part first
+
+rooms:                         # defaults for a room no moderator has configured yet
+  transcription: "off"         # off = a moderator starts it; on = starts with the meeting
+  spoken_languages: []         # [] = detect
+  translation_languages: []
+  minutes_languages: [en]
+  auto_minutes: true           # write final minutes when the meeting ends
+  allow_viewer_minutes: false  # viewers may read minutes (a moderator can change it per room)
+  idle_end_minutes: 10         # only used when bbb.url/secret are empty

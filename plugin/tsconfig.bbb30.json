@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "bigbluebutton-html-plugin-sdk": ["node_modules/sdk-bbb30"]
+    }
+  }
+}

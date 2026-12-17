@@ -1,0 +1,4 @@
+# Linux targets (bash, nginx, Docker): always LF, also in Windows checkouts
+* text=auto eol=lf
+*.png binary
+*.ico binary

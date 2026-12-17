@@ -1,0 +1,6 @@
+{
+  "requiredSdkVersion": "~0.0.73",
+  "name": "LiveMinutes",
+  "version": "0.1.0",
+  "javascriptEntrypointUrl": "LiveMinutes.js"
+}

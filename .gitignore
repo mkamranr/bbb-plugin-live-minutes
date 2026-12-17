@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.test-build/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+deploy/.env
+deploy/config.yaml
+*.db
+*.db-wal
+*.db-shm

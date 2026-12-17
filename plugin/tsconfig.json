@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2019",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "jsx": "react",
+    "lib": ["DOM", "DOM.Iterable", "ES2019"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": false,
+    "sourceMap": false,
+    "baseUrl": ".",
+    "paths": {
+      "bigbluebutton-html-plugin-sdk": ["node_modules/sdk-bbb40"]
+    }
+  },
+  "include": ["src"]
+}

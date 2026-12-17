@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "outDir": ".test-build",
+    "noEmit": false
+  },
+  "include": ["src/lib"]
+}

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bbb-live-minutes-server"
+description = "Companion server for the BigBlueButton LiveMinutes plugin: live subtitles, transcript and AI meeting minutes"
+license = { text = "LGPL-3.0-or-later" }
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "httpx>=0.27",
+  "numpy>=1.24",
+  "pyyaml>=6.0",
+  "python-docx>=1.1",
+  "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+whisper = ["faster-whisper>=1.0"]
+pdf = ["weasyprint>=61"]
+test = ["pytest>=8"]
+
+[project.scripts]
+live-minutes = "live_minutes.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "live_minutes.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["live_minutes*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

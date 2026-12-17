@@ -1,0 +1,46 @@
+# Live Minutes server.
+#   cp .env.example .env && cp config.example.yaml config.yaml   # then edit both
+#   docker compose up -d --build
+# COMPOSE_PROFILES in .env picks the image: cpu (default) or gpu (NVIDIA).
+#
+# The port is published on 127.0.0.1 only: browsers reach the server through
+# BigBlueButton's nginx (see install-bbb.sh), never directly.
+x-common: &common
+  restart: unless-stopped
+  env_file: .env
+  ports:
+    - "127.0.0.1:${LM_PORT:-8125}:8125"
+  volumes:
+    - ./config.yaml:/etc/live-minutes/config.yaml:ro
+    - lm-data:/data
+    - lm-models:/models
+  extra_hosts:
+    - "host.docker.internal:host-gateway"   # reach an LLM / STT server running on this host
+
+services:
+  live-minutes:
+    <<: *common
+    image: live-minutes:0.1.0
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    profiles: ["cpu"]
+
+  live-minutes-gpu:
+    <<: *common
+    image: live-minutes:0.1.0-cuda
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.cuda
+    profiles: ["gpu"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  lm-data:
+  lm-models:

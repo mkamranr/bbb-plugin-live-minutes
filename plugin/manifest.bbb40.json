@@ -1,0 +1,29 @@
+{
+  "requiredSdkVersion": "^0.1.5 || ^1.0.0-beta.1",
+  "name": "LiveMinutes",
+  "version": "0.1.0",
+  "javascriptEntrypointUrl": "LiveMinutes.js",
+  "settingsSchema": [
+    {
+      "name": "serverPath",
+      "label": "Path of the Live Minutes server on this BigBlueButton host",
+      "required": false,
+      "defaultValue": "/bigbluebutton/live-minutes",
+      "type": "string"
+    },
+    {
+      "name": "showSubtitlesByDefault",
+      "label": "Show the subtitle bar to participants who have not chosen yet",
+      "required": false,
+      "defaultValue": true,
+      "type": "boolean"
+    },
+    {
+      "name": "showTranscriptionNotice",
+      "label": "Tell every participant while the meeting is being transcribed",
+      "required": false,
+      "defaultValue": true,
+      "type": "boolean"
+    }
+  ]
+}

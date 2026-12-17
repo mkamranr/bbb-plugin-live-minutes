@@ -1,0 +1,37 @@
+{
+  "name": "bbb-plugin-live-minutes",
+  "version": "0.1.0",
+  "private": true,
+  "license": "LGPL-3.0-or-later",
+  "description": "BigBlueButton plugin: live subtitles, a who-said-what transcript and AI meeting minutes, all inside BigBlueButton.",
+  "main": "./src/index.tsx",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:bbb30": "webpack --mode production --env bbb=30",
+    "build:bbb40": "webpack --mode production --env bbb=40",
+    "build-bundle": "npm run build:bbb40 && npm run build:bbb30",
+    "start": "webpack serve --mode development --env bbb=40",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.bbb30.json",
+    "test": "tsc -p tsconfig.test.json && node --test test/"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "sdk-bbb30": "npm:bigbluebutton-html-plugin-sdk@0.0.105",
+    "sdk-bbb40": "npm:bigbluebutton-html-plugin-sdk@0.1.26"
+  },
+  "devDependencies": {
+    "@types/node": "^20.4.4",
+    "@types/react": "^18.2.15",
+    "@types/react-dom": "^18.2.7",
+    "copy-webpack-plugin": "^12.0.2",
+    "semver": "^7.8.6",
+    "ts-loader": "^9.4.3",
+    "typescript": "^5.1.6",
+    "webpack": "^5.83.1",
+    "webpack-cli": "^5.1.1",
+    "webpack-dev-server": "^4.15.1"
+  }
+}
